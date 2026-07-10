@@ -43,7 +43,8 @@ const buildDbSsl = () => {
 const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 4000),
-  // Browser origins allowed to call the API directly. Comma-separated.
+  // Browser origins allowed to call the API directly. Comma-separated, or the
+  // single value `*` to allow any origin.
   //
   // A browser's `Origin` header is scheme + host + port with no path, so it
   // never carries a trailing slash. Strip one if it was configured, otherwise

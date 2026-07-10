@@ -44,9 +44,14 @@ const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 4000),
   // Browser origins allowed to call the API directly. Comma-separated.
+  //
+  // A browser's `Origin` header is scheme + host + port with no path, so it
+  // never carries a trailing slash. Strip one if it was configured, otherwise
+  // "http://localhost:3000/" silently fails to match and every response comes
+  // back without the CORS headers.
   corsOrigins: (process.env.CORS_ORIGINS || "http://localhost:3000")
     .split(",")
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
     .filter(Boolean),
   db: {
     host: required("DB_HOST"),

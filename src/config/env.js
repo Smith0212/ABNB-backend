@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const dotenv = require("dotenv");
 
 dotenv.config();
@@ -8,6 +10,34 @@ const required = (name) => {
     throw new Error(`Missing required environment variable: ${name}`);
   }
   return value;
+};
+
+/**
+ * TLS settings for the PostgreSQL pool, in the shape node-postgres wants.
+ *
+ * Managed providers (Aiven, Neon, Supabase, RDS) refuse unencrypted
+ * connections outright, and they sign server certs with a private CA that is
+ * not in the system trust store — so plain `ssl: true` fails verification.
+ * Point DB_SSL_CA at the provider's ca.pem to get a verified connection.
+ *
+ * Set DB_SSL=disable for a local cluster that speaks no TLS.
+ */
+const buildDbSsl = () => {
+  if ((process.env.DB_SSL || "").toLowerCase() === "disable") return false;
+
+  const caPath = process.env.DB_SSL_CA;
+  if (!caPath) {
+    // Encrypted, but the server's identity is unverified — a machine on the
+    // path can present its own cert and read the traffic. Fine for a laptop
+    // against a dev database; not fine for production.
+    return { rejectUnauthorized: false };
+  }
+
+  const resolved = path.resolve(caPath);
+  if (!fs.existsSync(resolved)) {
+    throw new Error(`DB_SSL_CA points at a missing file: ${resolved}`);
+  }
+  return { ca: fs.readFileSync(resolved, "utf8"), rejectUnauthorized: true };
 };
 
 const env = {
@@ -24,6 +54,7 @@ const env = {
     name: required("DB_NAME"),
     user: required("DB_USER"),
     password: required("DB_PASSWORD"),
+    ssl: buildDbSsl(),
   },
   jwt: {
     secret: required("JWT_SECRET"),

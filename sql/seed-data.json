@@ -1,0 +1,941 @@
+{
+  "listing": {
+    "id": "mirashya-ug10",
+    "title": "Romantic Jacuzzi 1BHK Candolim | Mirashya UG10",
+    "type": "Entire serviced apartment in Candolim, India",
+    "capacity": "3 guests · 1 bedroom · 1 bed · 1 bathroom",
+    "rating": 4.95,
+    "reviewsCount": 19,
+    "price": 28499,
+    "nights": 5,
+    "guests": "2 guests",
+    "cancellationDate": "17 October",
+    "location": "Candolim, Goa, India",
+    "heroImages": [
+      {
+        "src": "/images/living2-4.jpeg",
+        "alt": "Spacious luxury apartment balcony terrace featuring contemporary outdoor wicker seating and a sunken hot tub jacuzzi, looking out towards the cityscape"
+      },
+      {
+        "src": "/images/living2-1.jpeg",
+        "alt": "Comfortable outdoor rattan sofas and armchairs arranged around a glass coffee table under warm lighting"
+      },
+      {
+        "src": "/images/living2-2.jpeg",
+        "alt": "Premium wooden decking surrounding a clean white hot tub jacuzzi set against a grey tiled wall"
+      },
+      {
+        "src": "/images/bedroom-1.jpeg",
+        "alt": "Modern villa bedroom featuring a cozy double bed with white linens, wooden floors, wardrobe, and a arched full-length mirror"
+      },
+      {
+        "src": "/images/exterior-4.jpeg",
+        "alt": "High-angle view of a modern multi-story apartment complex building structure under a sunny sky"
+      }
+    ],
+    "host": {
+      "name": "Mirashya Homes",
+      "initials": "MH",
+      "yearsHosting": 2,
+      "reviews": "1,463",
+      "rating": "4.68",
+      "facts": [
+        "Born in the 80s",
+        "Where I went to school: NICMAR GOA"
+      ],
+      "responseRate": "Response rate: 100%",
+      "responseTime": "Responds within an hour"
+    },
+    "coHosts": [
+      [
+        {
+          "name": "Sharath",
+          "avatar": "/images/cohost-sharath.png"
+        },
+        {
+          "name": "Simran",
+          "avatar": "/images/avatar-aheesh.png"
+        },
+        {
+          "name": "Shruti",
+          "avatar": null,
+          "letter": "S",
+          "palette": "rose"
+        }
+      ],
+      [
+        {
+          "name": "Aman Dev Pahwa",
+          "avatar": "/images/cohost-aman.png"
+        },
+        {
+          "name": "Pallavi",
+          "avatar": "/images/avatar-vishvraj.png"
+        },
+        {
+          "name": "Amisha",
+          "avatar": null,
+          "letter": "A",
+          "palette": "blue"
+        }
+      ],
+      [
+        {
+          "name": "Maria Karen Priyanka",
+          "avatar": "/images/cohost-maria.png"
+        },
+        {
+          "name": "Sanyukta",
+          "avatar": "/images/avatar-samiksha.png"
+        }
+      ]
+    ],
+    "highlights": [
+      {
+        "icon": "umbrella",
+        "title": "Outdoor entertainment",
+        "text": "The pool and alfresco dining are great for summer trips."
+      },
+      {
+        "icon": "fan",
+        "title": "Designed for staying cool",
+        "text": "Beat the heat with the A/C and ceiling fan."
+      },
+      {
+        "icon": "key",
+        "title": "Self check-in",
+        "text": "You can check in with the building staff."
+      }
+    ],
+    "description": "🌴 Plan Your Relaxing Holiday at Amor De Goa by Mirashya Homes! ✨ Stay in this cozy 1BHK in the heart of Candolim, featuring a private jacuzzi 🛁 for the perfect unwind. Enjoy high-speed WiFi 💻, Smart TV 📺, pet-friendly comfort 🐾, and stylish interiors. Just minutes from Candolim Beach 🏖️, popular cafés, restaurants, and nightlife 🍹, it's ideal for couples seeking romance, relaxation, and a touch of luxury in North Goa.",
+    "sleepingArrangements": [
+      {
+        "image": "/images/bedroom-1.jpeg",
+        "title": "Bedroom",
+        "subtitle": "1 double bed"
+      },
+      {
+        "image": "/images/living1-1.jpeg",
+        "title": "Living room",
+        "subtitle": "1 sofa"
+      }
+    ],
+    "amenitiesPreview": [
+      {
+        "icon": "kitchen",
+        "label": "Kitchen"
+      },
+      {
+        "icon": "wifi",
+        "label": "Wifi"
+      },
+      {
+        "icon": "workspace",
+        "label": "Dedicated workspace"
+      },
+      {
+        "icon": "parking",
+        "label": "Free parking on premises"
+      },
+      {
+        "icon": "pool",
+        "label": "Pool"
+      },
+      {
+        "icon": "tv",
+        "label": "TV"
+      },
+      {
+        "icon": "ac",
+        "label": "Air conditioning"
+      },
+      {
+        "icon": "camera",
+        "label": "Exterior security cameras on property"
+      },
+      {
+        "icon": "no",
+        "label": "Smoke alarm",
+        "notIncluded": true
+      },
+      {
+        "icon": "no",
+        "label": "Carbon monoxide alarm",
+        "notIncluded": true
+      }
+    ],
+    "amenityCategories": [
+      {
+        "category": "Bathroom",
+        "items": [
+          {
+            "icon": "hairdryer",
+            "label": "Hairdryer"
+          },
+          {
+            "icon": "cleaning",
+            "label": "Cleaning products"
+          },
+          {
+            "icon": "shampoo",
+            "label": "Shampoo"
+          },
+          {
+            "icon": "hotwater",
+            "label": "Hot water"
+          },
+          {
+            "icon": "showergel",
+            "label": "Shower gel"
+          },
+          {
+            "icon": "soap",
+            "label": "Body soap"
+          }
+        ]
+      },
+      {
+        "category": "Bedroom and laundry",
+        "items": [
+          {
+            "icon": "cleaning",
+            "label": "Washing machine"
+          },
+          {
+            "icon": "hangers",
+            "label": "Hangers"
+          },
+          {
+            "icon": "bed",
+            "label": "Bed linen"
+          },
+          {
+            "icon": "blinds",
+            "label": "Room-darkening blinds"
+          },
+          {
+            "icon": "iron",
+            "label": "Iron"
+          },
+          {
+            "icon": "wardrobe",
+            "label": "Clothes storage"
+          },
+          {
+            "icon": "cot",
+            "label": "Cot"
+          },
+          {
+            "icon": "bed",
+            "label": "Extra pillows and blankets"
+          }
+        ]
+      },
+      {
+        "category": "Entertainment",
+        "items": [
+          {
+            "icon": "tv",
+            "label": "TV"
+          }
+        ]
+      },
+      {
+        "category": "Family",
+        "items": [
+          {
+            "icon": "cot",
+            "label": "Cot"
+          }
+        ]
+      },
+      {
+        "category": "Heating and cooling",
+        "items": [
+          {
+            "icon": "ac",
+            "label": "Air conditioning"
+          },
+          {
+            "icon": "fan",
+            "label": "Ceiling fan"
+          },
+          {
+            "icon": "heating",
+            "label": "Heating"
+          }
+        ]
+      },
+      {
+        "category": "Home safety",
+        "items": [
+          {
+            "icon": "workspace",
+            "label": "Exterior security cameras on property"
+          },
+          {
+            "icon": "no",
+            "label": "Carbon monoxide alarm",
+            "notIncluded": true
+          },
+          {
+            "icon": "no",
+            "label": "Smoke alarm",
+            "notIncluded": true
+          },
+          {
+            "icon": "extinguisher",
+            "label": "Fire extinguisher"
+          },
+          {
+            "icon": "firstaid",
+            "label": "First aid kit"
+          }
+        ]
+      },
+      {
+        "category": "Internet and office",
+        "items": [
+          {
+            "icon": "wifi",
+            "label": "Wifi"
+          },
+          {
+            "icon": "workspace",
+            "label": "Dedicated workspace"
+          }
+        ]
+      },
+      {
+        "category": "Kitchen and dining",
+        "items": [
+          {
+            "icon": "kitchen",
+            "label": "Kitchen"
+          },
+          {
+            "icon": "fridge",
+            "label": "Fridge"
+          },
+          {
+            "icon": "freezer",
+            "label": "Freezer"
+          },
+          {
+            "icon": "microwave",
+            "label": "Microwave"
+          },
+          {
+            "icon": "cookingbasics",
+            "label": "Cooking basics"
+          },
+          {
+            "icon": "crockery",
+            "label": "Crockery and cutlery"
+          },
+          {
+            "icon": "kettle",
+            "label": "Kettle"
+          },
+          {
+            "icon": "kettle",
+            "label": "Coffee"
+          },
+          {
+            "icon": "wineglass",
+            "label": "Wine glasses"
+          },
+          {
+            "icon": "toaster",
+            "label": "Toaster"
+          },
+          {
+            "icon": "blender",
+            "label": "Blender"
+          },
+          {
+            "icon": "heating",
+            "label": "Cooker"
+          }
+        ]
+      },
+      {
+        "category": "Location features",
+        "items": [
+          {
+            "icon": "entrance",
+            "label": "Private entrance"
+          }
+        ]
+      },
+      {
+        "category": "Outdoor",
+        "items": [
+          {
+            "icon": "balcony",
+            "label": "Patio or balcony"
+          },
+          {
+            "icon": "outdoordining",
+            "label": "Outdoor dining area"
+          },
+          {
+            "icon": "bbq",
+            "label": "BBQ grill"
+          }
+        ]
+      },
+      {
+        "category": "Parking and facilities",
+        "items": [
+          {
+            "icon": "parking",
+            "label": "Free parking on premises"
+          },
+          {
+            "icon": "pool",
+            "label": "Pool"
+          },
+          {
+            "icon": "hottub",
+            "label": "Hot tub"
+          },
+          {
+            "icon": "gym",
+            "label": "Gym"
+          }
+        ]
+      },
+      {
+        "category": "Services",
+        "items": [
+          {
+            "icon": "pets",
+            "label": "Pets allowed"
+          },
+          {
+            "icon": "cleaning",
+            "label": "Cleaning available during stay"
+          },
+          {
+            "icon": "calendar",
+            "label": "Long-term stays allowed"
+          },
+          {
+            "icon": "key",
+            "label": "Self check-in"
+          }
+        ]
+      }
+    ],
+    "ratingBreakdown": {
+      "distribution": [
+        {
+          "stars": 5,
+          "fill": 95
+        },
+        {
+          "stars": 4,
+          "fill": 5
+        },
+        {
+          "stars": 3,
+          "fill": 0
+        },
+        {
+          "stars": 2,
+          "fill": 0
+        },
+        {
+          "stars": 1,
+          "fill": 0
+        }
+      ],
+      "categories": [
+        {
+          "label": "Cleanliness",
+          "value": "5.0",
+          "icon": "spray"
+        },
+        {
+          "label": "Accuracy",
+          "value": "5.0",
+          "icon": "check"
+        },
+        {
+          "label": "Check-in",
+          "value": "5.0",
+          "icon": "keyline"
+        },
+        {
+          "label": "Communication",
+          "value": "5.0",
+          "icon": "chat"
+        },
+        {
+          "label": "Location",
+          "value": "4.8",
+          "icon": "map"
+        },
+        {
+          "label": "Value",
+          "value": "4.8",
+          "icon": "tag"
+        }
+      ]
+    },
+    "reviewMentions": [
+      {
+        "icon": "🛏",
+        "label": "Comfort",
+        "count": 6
+      },
+      {
+        "icon": "🟢",
+        "label": "Accuracy",
+        "count": 5
+      },
+      {
+        "icon": "🛁",
+        "label": "Hot tub",
+        "count": 5
+      },
+      {
+        "icon": "🛋",
+        "label": "Condition",
+        "count": 4
+      },
+      {
+        "icon": "🎁",
+        "label": "Hospitality",
+        "count": 8
+      },
+      {
+        "icon": "🧼",
+        "label": "Cleanliness",
+        "count": 4
+      },
+      {
+        "icon": "🏠",
+        "label": "Amenities",
+        "count": 2
+      }
+    ],
+    "reviews": [
+      {
+        "id": 1,
+        "name": "Amit",
+        "avatar": null,
+        "joinedYear": "2 months on Airbnb",
+        "rating": 5,
+        "date": "1 week ago",
+        "review": "Very helpful and responsive team. Safe and peaceful stay. Loved everything about the property."
+      },
+      {
+        "id": 2,
+        "name": "Aheesh",
+        "avatar": "/images/avatar-aheesh.png",
+        "joinedYear": "3 years on Airbnb",
+        "rating": 5,
+        "date": "2 weeks ago",
+        "review": "We had a wonderful stay. The apartment was clean, comfortable, and exactly as shown in the photos. The host was very responsive and helpful throughout our stay. We would definitely recommend this place and would love to stay here again."
+      },
+      {
+        "id": 3,
+        "name": "Samiksha",
+        "avatar": "/images/avatar-samiksha.png",
+        "joinedYear": "5 years on Airbnb",
+        "rating": 5,
+        "date": "3 weeks ago",
+        "review": "Lovely stay at this place. Extremely well located, clean, and has all the amenities you would need. The private pool is perfect for relaxing. Highly recommend!"
+      },
+      {
+        "id": 4,
+        "name": "Vedant",
+        "avatar": null,
+        "joinedYear": "1 year on Airbnb",
+        "rating": 5,
+        "date": "1 month ago",
+        "review": "Great property and location. Very peaceful neighborhood. The check-in process was smooth. The property looked exactly like the photos."
+      },
+      {
+        "id": 5,
+        "name": "Vishvraj",
+        "avatar": "/images/avatar-vishvraj.png",
+        "joinedYear": "4 years on Airbnb",
+        "rating": 5,
+        "date": "1 month ago",
+        "review": "Beautiful place with great comfort. The pool was amazing. Cleanliness was exceptional. The host made sure we had everything we needed."
+      },
+      {
+        "id": 6,
+        "name": "Mohd",
+        "avatar": null,
+        "joinedYear": "2 years on Airbnb",
+        "rating": 5,
+        "date": "2 months ago",
+        "review": "Highly recommended for families. Safe environment, close to the market and beaches, yet very quiet. The workspace was perfect for remote work."
+      }
+    ],
+    "neighbourhood": {
+      "intro": "Located in the heart of Candolim, Amor de Goa offers a peaceful stay with easy access to beaches, cafés and popular attractions.",
+      "more": "The neighbourhood is vibrant yet peaceful. Candolim beach is just a short walk away, offering water sports, shacks, and beautiful sunsets. You will find some of Goa's best restaurants, bars, and boutique stores within a 5-minute radius. Despite being close to the action, the property is situated in a quiet lane surrounded by lush greenery, giving you the best of both worlds."
+    },
+    "thingsToKnow": [
+      {
+        "icon": "calendar",
+        "title": "Cancellation policy",
+        "items": [
+          "Free cancellation before 17 October. Cancel before check-in on 18 October for a partial refund.",
+          "Review this host's full policy for details."
+        ]
+      },
+      {
+        "icon": "keyline",
+        "title": "House rules",
+        "items": [
+          "Check-in after 2:00 pm",
+          "Checkout before 11:00 am",
+          "3 guests maximum"
+        ]
+      },
+      {
+        "icon": "shield",
+        "title": "Safety & property",
+        "items": [
+          "Carbon monoxide alarm not reported",
+          "Smoke alarm not reported",
+          "Exterior security cameras on property"
+        ]
+      }
+    ],
+    "nearbyStays": [
+      {
+        "id": 1,
+        "title": "Beautiful Studio with a view to die for",
+        "price": "₹23,600",
+        "rating": "4.91",
+        "image": "/images/stay-1.jpeg"
+      },
+      {
+        "id": 2,
+        "title": "NAQAB - 1bhk with private pool",
+        "price": "₹42,218",
+        "rating": "4.95",
+        "image": "/images/stay-2.jpeg"
+      },
+      {
+        "id": 3,
+        "title": "Greentique Luxury Flat with plunge pool, Calangute",
+        "price": "₹44,506",
+        "rating": "4.94",
+        "image": "/images/stay-3.jpeg"
+      },
+      {
+        "id": 4,
+        "title": "The Tropical Studio | 5 mins to Beach",
+        "price": "₹22,824",
+        "rating": "4.96",
+        "image": "/images/stay-4.jpeg"
+      },
+      {
+        "id": 5,
+        "title": "Luxury Casa Bella 1BHK with plunge pool, Calangute",
+        "price": "₹39,942",
+        "rating": "4.95",
+        "image": "/images/stay-5.jpeg"
+      }
+    ],
+    "roomCategories": [
+      {
+        "id": "living-room-1",
+        "name": "Living room 1",
+        "thumbnail": "/images/living1-1.jpeg",
+        "amenities": "Sofa • Air conditioning • Ceiling fan • TV",
+        "images": [
+          "/images/living1-1.jpeg",
+          "/images/living1-2.jpeg",
+          "/images/living1-3.jpeg"
+        ]
+      },
+      {
+        "id": "living-room-2",
+        "name": "Living room 2",
+        "thumbnail": "/images/living2-1.jpeg",
+        "amenities": "Ceiling fan • Hot tub",
+        "images": [
+          "/images/living2-1.jpeg",
+          "/images/living2-2.jpeg",
+          "/images/living2-3.jpeg",
+          "/images/living2-4.jpeg",
+          "/images/living2-5.jpeg",
+          "/images/living2-6.jpeg",
+          "/images/living2-7.jpeg"
+        ]
+      },
+      {
+        "id": "kitchen",
+        "name": "Full kitchen",
+        "thumbnail": "/images/kitchen-1.jpeg",
+        "amenities": "Freezer • Fridge • Blender • Cooker • Cooking basics • Kettle • Microwave • Toaster • Wine glasses • Coffee • Crockery and cutlery",
+        "images": [
+          "/images/kitchen-1.jpeg",
+          "/images/kitchen-2.jpeg"
+        ]
+      },
+      {
+        "id": "bedroom",
+        "name": "Bedroom",
+        "thumbnail": "/images/bedroom-1.jpeg",
+        "amenities": "Double bed • Air conditioning • Bed linen • Ceiling fan • Clothes storage • Cot • Hangers • Iron • Room-darkening blinds • Cleaning available during stay • Cleaning products • Long-term stays allowed • Private entrance • Wifi",
+        "images": [
+          "/images/bedroom-1.jpeg",
+          "/images/bedroom-2.jpeg",
+          "/images/bedroom-3.jpeg",
+          "/images/bedroom-1.jpeg",
+          "/images/bedroom-5.jpeg",
+          "/images/bedroom-6.jpeg"
+        ]
+      },
+      {
+        "id": "bathroom",
+        "name": "Full bathroom",
+        "thumbnail": "/images/bathroom-1.jpeg",
+        "amenities": "Shower • Hair dryer • Hot water",
+        "images": [
+          "/images/bathroom-1.jpeg"
+        ]
+      },
+      {
+        "id": "gym",
+        "name": "Gym",
+        "thumbnail": "/images/gym-1.jpeg",
+        "amenities": "Exercise equipment",
+        "images": [
+          "/images/gym-1.jpeg",
+          "/images/gym-2.jpeg",
+          "/images/gym-3.jpeg",
+          "/images/gym-4.jpeg",
+          "/images/gym-5.jpeg"
+        ]
+      },
+      {
+        "id": "exterior",
+        "name": "Exterior",
+        "thumbnail": "/images/exterior-1.jpeg",
+        "amenities": "Outdoor seating • Patio or balcony",
+        "images": [
+          "/images/exterior-1.jpeg",
+          "/images/exterior-2.jpeg",
+          "/images/exterior-3.jpeg",
+          "/images/exterior-4.jpeg",
+          "/images/exterior-4.jpeg",
+          "/images/exterior-6.jpeg"
+        ]
+      },
+      {
+        "id": "pool",
+        "name": "Pool",
+        "thumbnail": "/images/pool-1.jpeg",
+        "amenities": "Shared pool",
+        "images": [
+          "/images/pool-1.jpeg",
+          "/images/pool-2.jpeg",
+          "/images/pool-1.jpeg"
+        ]
+      },
+      {
+        "id": "additional",
+        "name": "Additional photos",
+        "thumbnail": "/images/extra-1.jpeg",
+        "amenities": "Washing machine",
+        "images": [
+          "/images/extra-1.jpeg",
+          "/images/extra-2.jpeg",
+          "/images/extra-3.jpeg",
+          "/images/extra-4.jpeg",
+          "/images/extra-5.jpeg",
+          "/images/extra-6.jpeg",
+          "/images/extra-7.jpeg",
+          "/images/extra-8.jpeg",
+          "/images/extra-9.jpeg",
+          "/images/living1-2.jpeg"
+        ]
+      }
+    ]
+  },
+  "photos": [
+    {
+      "src": "/images/living1-1.jpeg",
+      "roomTitle": "Living room 1"
+    },
+    {
+      "src": "/images/living1-2.jpeg",
+      "roomTitle": "Living room 1"
+    },
+    {
+      "src": "/images/living1-3.jpeg",
+      "roomTitle": "Living room 1"
+    },
+    {
+      "src": "/images/living2-1.jpeg",
+      "roomTitle": "Living room 2"
+    },
+    {
+      "src": "/images/living2-2.jpeg",
+      "roomTitle": "Living room 2"
+    },
+    {
+      "src": "/images/living2-3.jpeg",
+      "roomTitle": "Living room 2"
+    },
+    {
+      "src": "/images/living2-4.jpeg",
+      "roomTitle": "Living room 2"
+    },
+    {
+      "src": "/images/living2-5.jpeg",
+      "roomTitle": "Living room 2"
+    },
+    {
+      "src": "/images/living2-6.jpeg",
+      "roomTitle": "Living room 2"
+    },
+    {
+      "src": "/images/living2-7.jpeg",
+      "roomTitle": "Living room 2"
+    },
+    {
+      "src": "/images/kitchen-1.jpeg",
+      "roomTitle": "Full kitchen"
+    },
+    {
+      "src": "/images/kitchen-2.jpeg",
+      "roomTitle": "Full kitchen"
+    },
+    {
+      "src": "/images/bedroom-1.jpeg",
+      "roomTitle": "Bedroom"
+    },
+    {
+      "src": "/images/bedroom-2.jpeg",
+      "roomTitle": "Bedroom"
+    },
+    {
+      "src": "/images/bedroom-3.jpeg",
+      "roomTitle": "Bedroom"
+    },
+    {
+      "src": "/images/bedroom-1.jpeg",
+      "roomTitle": "Bedroom"
+    },
+    {
+      "src": "/images/bedroom-5.jpeg",
+      "roomTitle": "Bedroom"
+    },
+    {
+      "src": "/images/bedroom-6.jpeg",
+      "roomTitle": "Bedroom"
+    },
+    {
+      "src": "/images/bathroom-1.jpeg",
+      "roomTitle": "Full bathroom"
+    },
+    {
+      "src": "/images/gym-1.jpeg",
+      "roomTitle": "Gym"
+    },
+    {
+      "src": "/images/gym-2.jpeg",
+      "roomTitle": "Gym"
+    },
+    {
+      "src": "/images/gym-3.jpeg",
+      "roomTitle": "Gym"
+    },
+    {
+      "src": "/images/gym-4.jpeg",
+      "roomTitle": "Gym"
+    },
+    {
+      "src": "/images/gym-5.jpeg",
+      "roomTitle": "Gym"
+    },
+    {
+      "src": "/images/exterior-1.jpeg",
+      "roomTitle": "Exterior"
+    },
+    {
+      "src": "/images/exterior-2.jpeg",
+      "roomTitle": "Exterior"
+    },
+    {
+      "src": "/images/exterior-3.jpeg",
+      "roomTitle": "Exterior"
+    },
+    {
+      "src": "/images/exterior-4.jpeg",
+      "roomTitle": "Exterior"
+    },
+    {
+      "src": "/images/exterior-4.jpeg",
+      "roomTitle": "Exterior"
+    },
+    {
+      "src": "/images/exterior-6.jpeg",
+      "roomTitle": "Exterior"
+    },
+    {
+      "src": "/images/pool-1.jpeg",
+      "roomTitle": "Pool"
+    },
+    {
+      "src": "/images/pool-2.jpeg",
+      "roomTitle": "Pool"
+    },
+    {
+      "src": "/images/pool-1.jpeg",
+      "roomTitle": "Pool"
+    },
+    {
+      "src": "/images/extra-1.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-2.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-3.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-4.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-5.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-6.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-7.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-8.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/extra-9.jpeg",
+      "roomTitle": "Additional photos"
+    },
+    {
+      "src": "/images/living1-2.jpeg",
+      "roomTitle": "Additional photos"
+    }
+  ]
+}

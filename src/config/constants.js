@@ -18,6 +18,17 @@ module.exports = {
     MAX_LIMIT: 50,
   },
 
+  REVIEW_SUMMARY: {
+    // How many of the latest reviews get sent to the model.
+    MAX_REVIEWS: 50,
+    // Each body is truncated to this before being sent — one rambling review
+    // shouldn't be able to crowd the other 49 out of the prompt.
+    MAX_BODY_CHARS: 600,
+    // A stored summary older than this is regenerated on the next request even
+    // if the review count hasn't moved.
+    STALE_AFTER_MS: 7 * 24 * 60 * 60 * 1000,
+  },
+
   /**
    * Maps each review "mention" chip in the UI to the words a review body must
    * contain to count as mentioning it. Filtering is a body ILIKE match — the

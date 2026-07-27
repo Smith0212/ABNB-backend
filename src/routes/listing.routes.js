@@ -16,6 +16,13 @@ router.get(
   validate(listingValidation.getListingReviews),
   listingController.getReviews
 );
+// POST, not GET: this writes to the listing and calls a paid external service.
+// The read path already exists — a stored summary rides along on GET /:id.
+router.post(
+  "/:id/review-summary",
+  validate(listingValidation.generateReviewSummary),
+  listingController.generateReviewSummary
+);
 router.get(
   "/:id/availability",
   validate(bookingValidation.getAvailability),
@@ -29,12 +36,6 @@ router.post(
   authenticate,
   validate(bookingValidation.createReservation),
   bookingController.createReservation
-);
-router.post(
-  "/",
-  authenticate,
-  validate(listingValidation.createListing),
-  listingController.create
 );
 
 module.exports = router;

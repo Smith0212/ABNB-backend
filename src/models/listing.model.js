@@ -31,6 +31,9 @@ const toApi = (row) =>
     reviewMentions: row.review_mentions,
     neighbourhood: row.neighbourhood,
     thingsToKnow: row.things_to_know,
+    // Null until someone generates one. Riding along on the listing document
+    // means an existing summary is server-rendered on first paint.
+    reviewSummary: row.review_summary ?? null,
     nightlyPrice: Number(row.nightly_price),
     cleaningFee: Number(row.cleaning_fee),
     serviceFeeRate: Number(row.service_fee_rate),
@@ -60,14 +63,16 @@ async function findAll() {
   }));
 }
 
-async function create({ id, title, type, capacity, price, nights, guests, location, description }) {
+/**
+ * Persist a generated summary. Returns the stored document so the caller
+ * reports exactly what landed in the database rather than what it hoped would.
+ */
+async function updateReviewSummary(id, summary) {
   const { rows } = await pool.query(
-    `INSERT INTO listings (id, title, type, capacity, price, nights, guests, location, description)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
-     RETURNING *`,
-    [id, title, type, capacity, price, nights, guests, location, description ?? ""]
+    "UPDATE listings SET review_summary = $2 WHERE id = $1 RETURNING review_summary",
+    [id, JSON.stringify(summary)]
   );
-  return toApi(rows[0]);
+  return rows[0]?.review_summary ?? null;
 }
 
-module.exports = { findById, findAll, create };
+module.exports = { findById, findAll, updateReviewSummary };

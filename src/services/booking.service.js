@@ -34,7 +34,7 @@ async function requireListing(id) {
  * stays. Booked ranges are half-open (`until` is the checkout day, still
  * bookable as someone else's check-in); blocked ranges are inclusive.
  */
-async function getAvailability(id) {
+async function  getAvailability(id) {
   const listing = await requireListing(id);
   const from = todayIso();
 

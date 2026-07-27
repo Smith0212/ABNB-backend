@@ -35,6 +35,14 @@ const getListingReviews = {
   }),
 };
 
+const generateReviewSummary = {
+  params: listingIdParams,
+  query: Joi.object({
+    // Forces a regeneration even when a usable summary is already stored.
+    refresh: Joi.boolean().default(false),
+  }),
+};
+
 const createListing = {
   body: Joi.object({
     id: Joi.string().pattern(/^[a-z0-9-]+$/).max(64).required(),
@@ -49,4 +57,9 @@ const createListing = {
   }),
 };
 
-module.exports = { getListing, getListingReviews, createListing };
+module.exports = {
+  getListing,
+  getListingReviews,
+  generateReviewSummary,
+  createListing,
+};

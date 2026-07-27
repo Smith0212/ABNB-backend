@@ -2,8 +2,13 @@ const Listing = require("../models/listing.model");
 const Review = require("../models/review.model");
 const RoomCategory = require("../models/roomCategory.model");
 const NearbyStay = require("../models/nearbyStay.model");
+const llmService = require("./llm.service");
 const ApiError = require("../utils/apiError");
-const { HTTP_STATUS, MENTION_KEYWORDS } = require("../config/constants");
+const {
+  HTTP_STATUS,
+  MENTION_KEYWORDS,
+  REVIEW_SUMMARY,
+} = require("../config/constants");
 
 /**
  * Business logic for the listing resource: assembles the full listing
@@ -69,4 +74,73 @@ async function getListingReviews(id, query) {
   };
 }
 
-module.exports = { getListingDocument, getListingReviews };
+/**
+ * Generations currently in flight, keyed by listing id.
+ *
+ * A double-clicked button would otherwise fire two identical LLM calls; both
+ * callers await the same promise instead. In-process only — that's the right
+ * scope for a rate-limited free tier behind a single API instance.
+ */
+const inFlight = new Map();
+
+/** A stored summary is reusable while it covers the same reviews and hasn't aged out. */
+const isReusable = (summary, reviewCount) => {
+  if (!summary?.text) return false;
+  if (summary.reviewCount !== reviewCount) return false;
+
+  const generatedAt = Date.parse(summary.generatedAt);
+  if (Number.isNaN(generatedAt)) return false;
+
+  return Date.now() - generatedAt < REVIEW_SUMMARY.STALE_AFTER_MS;
+};
+
+async function buildReviewSummary(id, reviews) {
+  const { text, model } = await llmService.summarizeReviews(reviews);
+
+  const summary = {
+    text,
+    model,
+    reviewCount: reviews.length,
+    generatedAt: new Date().toISOString(),
+  };
+
+  // Report what the database actually stored, not what we sent it.
+  const stored = await Listing.updateReviewSummary(id, summary);
+  return { ...(stored ?? summary), cached: false };
+}
+
+/**
+ * Summarise the listing's most recent reviews, storing the result so repeat
+ * visitors get it without another model call.
+ *
+ * Returns the cached summary unless `refresh` is set or the stored one no
+ * longer covers the current reviews.
+ */
+async function generateReviewSummary(id, { refresh = false } = {}) {
+  const listing = await Listing.findById(id);
+  if (!listing) {
+    throw new ApiError(HTTP_STATUS.NOT_FOUND, `Listing not found: ${id}`);
+  }
+
+  const reviews = await Review.findLatestForSummary(id, REVIEW_SUMMARY.MAX_REVIEWS);
+  if (reviews.length === 0) {
+    throw new ApiError(
+      HTTP_STATUS.CONFLICT,
+      "This listing has no reviews to summarise yet."
+    );
+  }
+
+  if (!refresh && isReusable(listing.reviewSummary, reviews.length)) {
+    return { ...listing.reviewSummary, cached: true };
+  }
+
+  const pending = inFlight.get(id);
+  if (pending) return pending;
+
+  const generation = buildReviewSummary(id, reviews).finally(() => inFlight.delete(id));
+  inFlight.set(id, generation);
+
+  return generation;
+}
+
+module.exports = { getListingDocument, getListingReviews, generateReviewSummary };

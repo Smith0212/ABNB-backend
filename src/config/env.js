@@ -66,6 +66,22 @@ const env = {
     secret: required("JWT_SECRET"),
     expiresIn: process.env.JWT_EXPIRES_IN || "1d",
   },
+  /**
+   * Review-summary provider. Defaults target Groq's free tier, which speaks
+   * the OpenAI chat-completions shape — swapping to any other provider that
+   * does the same is a matter of changing these two values.
+   *
+   * `apiKey` is deliberately NOT required(): the API must still boot and serve
+   * every other route without it. A missing key surfaces as a 503 on the one
+   * endpoint that needs it (see services/llm.service.js).
+   */
+  llm: {
+    apiKey: process.env.LLM_API_KEY || "",
+    baseUrl:
+      process.env.LLM_BASE_URL || "https://api.groq.com/openai/v1/chat/completions",
+    model: process.env.LLM_MODEL || "llama-3.3-70b-versatile",
+    timeoutMs: Number(process.env.LLM_TIMEOUT_MS || 20000),
+  },
 };
 
 module.exports = env;

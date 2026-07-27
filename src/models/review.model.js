@@ -59,6 +59,20 @@ async function search(listingId, { keywords = [], sort = "recent", limit, offset
   return { total: countRows[0].total, reviews: rows.map(toApi) };
 }
 
+/**
+ * The N most recent reviews, trimmed to what a summary actually needs.
+ *
+ * Same recency proxy as ORDER_BY.recent above — reviews are seeded
+ * newest-first, so ascending `id` is newest-first.
+ */
+async function findLatestForSummary(listingId, limit) {
+  const { rows } = await pool.query(
+    "SELECT rating, body FROM reviews WHERE listing_id = $1 ORDER BY id ASC LIMIT $2",
+    [listingId, limit]
+  );
+  return rows.map((row) => ({ rating: row.rating, body: row.body }));
+}
+
 /** Match counts per mention chip, so the UI can show counts that track the data. */
 async function countByKeywords(listingId, keywordsByLabel) {
   const entries = Object.entries(keywordsByLabel);
@@ -80,6 +94,7 @@ async function countByKeywords(listingId, keywordsByLabel) {
 module.exports = {
   findByListingId,
   search,
+  findLatestForSummary,
   countByKeywords,
   SORTS: Object.keys(ORDER_BY),
 };

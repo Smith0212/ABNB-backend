@@ -24,14 +24,9 @@ const getReviews = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Reviews fetched", data });
 });
 
-// Protected example (JWT): demonstrates auth + validation + model create.
-const create = asyncHandler(async (req, res) => {
-  const listing = await Listing.create(req.body);
-  sendSuccess(res, {
-    statusCode: HTTP_STATUS.CREATED,
-    message: "Listing created",
-    data: { listing, createdBy: req.user?.sub ?? null },
-  });
+const generateReviewSummary = asyncHandler(async (req, res) => {
+  const data = await listingService.generateReviewSummary(req.params.id, req.query);
+  sendSuccess(res, { message: "Review summary ready", data });
 });
 
-module.exports = { getAll, getById, getReviews, create };
+module.exports = { getAll, getById, getReviews, generateReviewSummary };

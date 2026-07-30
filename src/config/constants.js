@@ -21,6 +21,10 @@ module.exports = {
   REVIEW_SUMMARY: {
     // How many of the latest reviews get sent to the model.
     MAX_REVIEWS: 50,
+    // A stored summary is only rebuilt once this many reviews have been
+    // created since it was generated. One new review rarely changes what the
+    // summary would say, so rebuilding on every arrival just burns model calls.
+    REGENERATE_AFTER_NEW_REVIEWS: 5,
     // Each body is truncated to this before being sent — one rambling review
     // shouldn't be able to crowd the other 49 out of the prompt.
     MAX_BODY_CHARS: 600,

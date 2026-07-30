@@ -60,14 +60,43 @@ async function search(listingId, { keywords = [], sort = "recent", limit, offset
 }
 
 /**
+ * How many reviews this listing has, and how many of those were created after
+ * `since` — the two numbers the summary's freshness check needs.
+ *
+ * Answered in one round trip because it runs on every summary request,
+ * including the ones that turn out to be cache hits.
+ *
+ * A null `since` means "no summary yet", so every review counts as new.
+ */
+async function countForSummary(listingId, since) {
+  const { rows } = await pool.query(
+    `SELECT count(*)::int AS total,
+            count(*) FILTER (
+              WHERE $2::timestamptz IS NULL OR created_at > $2::timestamptz
+            )::int AS added_since
+       FROM reviews
+      WHERE listing_id = $1`,
+    [listingId, since]
+  );
+  return { total: rows[0].total, addedSince: rows[0].added_since };
+}
+
+/**
  * The N most recent reviews, trimmed to what a summary actually needs.
  *
- * Same recency proxy as ORDER_BY.recent above — reviews are seeded
- * newest-first, so ascending `id` is newest-first.
+ * Ordered by `created_at`, not by the `id ASC` proxy ORDER_BY.recent uses.
+ * That proxy only holds for the seeded rows (seeded newest-first); a review
+ * inserted afterwards gets a higher id but is genuinely newer, so `id ASC`
+ * would rank the newest arrivals last. `id` breaks ties among rows sharing a
+ * timestamp, which is every row inserted by the seed script.
  */
 async function findLatestForSummary(listingId, limit) {
   const { rows } = await pool.query(
-    "SELECT rating, body FROM reviews WHERE listing_id = $1 ORDER BY id ASC LIMIT $2",
+    `SELECT rating, body
+       FROM reviews
+      WHERE listing_id = $1
+      ORDER BY created_at DESC, id ASC
+      LIMIT $2`,
     [listingId, limit]
   );
   return rows.map((row) => ({ rating: row.rating, body: row.body }));
@@ -94,6 +123,7 @@ async function countByKeywords(listingId, keywordsByLabel) {
 module.exports = {
   findByListingId,
   search,
+  countForSummary,
   findLatestForSummary,
   countByKeywords,
   SORTS: Object.keys(ORDER_BY),

@@ -83,18 +83,28 @@ async function getListingReviews(id, query) {
  */
 const inFlight = new Map();
 
-/** A stored summary is reusable while it covers the same reviews and hasn't aged out. */
-const isReusable = (summary, reviewCount) => {
+/**
+ * Whether a stored summary can stand, given how many reviews have arrived
+ * since it was generated.
+ *
+ * A handful of new reviews rarely changes what the summary would say, so it is
+ * only rebuilt once `addedSince` crosses the threshold — or once the summary
+ * is old enough to be worth refreshing regardless.
+ */
+const isReusable = (summary, addedSince) => {
   if (!summary?.text) return false;
-  if (summary.reviewCount !== reviewCount) return false;
 
   const generatedAt = Date.parse(summary.generatedAt);
   if (Number.isNaN(generatedAt)) return false;
 
+  if (addedSince >= REVIEW_SUMMARY.REGENERATE_AFTER_NEW_REVIEWS) return false;
+
   return Date.now() - generatedAt < REVIEW_SUMMARY.STALE_AFTER_MS;
 };
 
-async function buildReviewSummary(id, reviews) {
+/** Fetches the latest review bodies and rebuilds the summary from them. */
+async function buildReviewSummary(id) {
+  const reviews = await Review.findLatestForSummary(id, REVIEW_SUMMARY.MAX_REVIEWS);
   const { text, model } = await llmService.summarizeReviews(reviews);
 
   const summary = {
@@ -106,15 +116,16 @@ async function buildReviewSummary(id, reviews) {
 
   // Report what the database actually stored, not what we sent it.
   const stored = await Listing.updateReviewSummary(id, summary);
-  return { ...(stored ?? summary), cached: false };
+  return { ...(stored ?? summary), newReviews: 0, cached: false };
 }
 
 /**
  * Summarise the listing's most recent reviews, storing the result so repeat
  * visitors get it without another model call.
  *
- * Returns the cached summary unless `refresh` is set or the stored one no
- * longer covers the current reviews.
+ * The stored summary stands until enough new reviews have arrived since it was
+ * generated (or it ages out); `refresh` overrides that. Only once a rebuild is
+ * decided are the review bodies fetched — a cache hit costs one count query.
  */
 async function generateReviewSummary(id, { refresh = false } = {}) {
   const listing = await Listing.findById(id);
@@ -122,22 +133,28 @@ async function generateReviewSummary(id, { refresh = false } = {}) {
     throw new ApiError(HTTP_STATUS.NOT_FOUND, `Listing not found: ${id}`);
   }
 
-  const reviews = await Review.findLatestForSummary(id, REVIEW_SUMMARY.MAX_REVIEWS);
-  if (reviews.length === 0) {
+  // The summary's own timestamp is the watermark new reviews are measured from.
+  const summary = listing.reviewSummary;
+  const { total, addedSince } = await Review.countForSummary(
+    id,
+    summary?.generatedAt ?? null
+  );
+
+  if (total === 0) {
     throw new ApiError(
       HTTP_STATUS.CONFLICT,
       "This listing has no reviews to summarise yet."
     );
   }
 
-  if (!refresh && isReusable(listing.reviewSummary, reviews.length)) {
-    return { ...listing.reviewSummary, cached: true };
+  if (!refresh && isReusable(summary, addedSince)) {
+    return { ...summary, newReviews: addedSince, cached: true };
   }
 
   const pending = inFlight.get(id);
   if (pending) return pending;
 
-  const generation = buildReviewSummary(id, reviews).finally(() => inFlight.delete(id));
+  const generation = buildReviewSummary(id).finally(() => inFlight.delete(id));
   inFlight.set(id, generation);
 
   return generation;

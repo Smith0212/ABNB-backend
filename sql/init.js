@@ -117,9 +117,12 @@ async function seedListing(client) {
   }
 
   for (const review of seed.reviews) {
+    // `created_at` mirrors the backfill in 004: reviews are seeded newest-first,
+    // so ascending id maps to progressively older timestamps. Without this every
+    // seeded review would share one instant and the ordering would be arbitrary.
     await client.query(
-      `INSERT INTO reviews (id, listing_id, name, avatar, joined_year, rating, date_label, body)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      `INSERT INTO reviews (id, listing_id, name, avatar, joined_year, rating, date_label, body, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8, now() - ($1 * INTERVAL '1 day'))`,
       [
         review.id,
         seed.id,

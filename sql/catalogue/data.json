@@ -526,7 +526,7 @@
         "id": 1,
         "name": "Amit",
         "avatar": null,
-        "joinedYear": "2 months on Airbnb",
+        "joinedYear": "2 months hosting",
         "rating": 5,
         "date": "1 week ago",
         "review": "Very helpful and responsive team. Safe and peaceful stay. Loved everything about the property."
@@ -535,7 +535,7 @@
         "id": 2,
         "name": "Aheesh",
         "avatar": "/images/avatar-aheesh.png",
-        "joinedYear": "3 years on Airbnb",
+        "joinedYear": "3 years hosting",
         "rating": 5,
         "date": "2 weeks ago",
         "review": "We had a wonderful stay. The apartment was clean, comfortable, and exactly as shown in the photos. The host was very responsive and helpful throughout our stay. We would definitely recommend this place and would love to stay here again."
@@ -544,7 +544,7 @@
         "id": 3,
         "name": "Samiksha",
         "avatar": "/images/avatar-samiksha.png",
-        "joinedYear": "5 years on Airbnb",
+        "joinedYear": "5 years hosting",
         "rating": 5,
         "date": "3 weeks ago",
         "review": "Lovely stay at this place. Extremely well located, clean, and has all the amenities you would need. The private pool is perfect for relaxing. Highly recommend!"
@@ -553,7 +553,7 @@
         "id": 4,
         "name": "Vedant",
         "avatar": null,
-        "joinedYear": "1 year on Airbnb",
+        "joinedYear": "1 year hosting",
         "rating": 5,
         "date": "1 month ago",
         "review": "Great property and location. Very peaceful neighborhood. The check-in process was smooth. The property looked exactly like the photos."
@@ -562,7 +562,7 @@
         "id": 5,
         "name": "Vishvraj",
         "avatar": "/images/avatar-vishvraj.png",
-        "joinedYear": "4 years on Airbnb",
+        "joinedYear": "4 years hosting",
         "rating": 5,
         "date": "1 month ago",
         "review": "Beautiful place with great comfort. The pool was amazing. Cleanliness was exceptional. The host made sure we had everything we needed."
@@ -571,7 +571,7 @@
         "id": 6,
         "name": "Mohd",
         "avatar": null,
-        "joinedYear": "2 years on Airbnb",
+        "joinedYear": "2 years hosting",
         "rating": 5,
         "date": "2 months ago",
         "review": "Highly recommended for families. Safe environment, close to the market and beaches, yet very quiet. The workspace was perfect for remote work."

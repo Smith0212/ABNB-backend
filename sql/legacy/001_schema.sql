@@ -3,6 +3,8 @@
 -- Run via `npm run db:init` (or manually with psql -f).
 
 -- CASCADE: 002 adds tables that reference these, and init.js re-runs both.
+-- nearby_stays is dropped but never recreated: "nearby" is now a query over
+-- listings by city (see 006), not a per-listing table of hardcoded cards.
 DROP TABLE IF EXISTS reservations CASCADE;
 DROP TABLE IF EXISTS reviews CASCADE;
 DROP TABLE IF EXISTS room_categories CASCADE;
@@ -56,17 +58,6 @@ CREATE TABLE room_categories (
   thumbnail  TEXT NOT NULL,
   amenities  TEXT NOT NULL DEFAULT '',
   images     JSONB NOT NULL DEFAULT '[]'::jsonb,
-  PRIMARY KEY (listing_id, id)
-);
-
-CREATE TABLE nearby_stays (
-  id         INTEGER NOT NULL,
-  listing_id TEXT NOT NULL REFERENCES listings (id) ON DELETE CASCADE,
-  position   INTEGER NOT NULL,
-  title      TEXT NOT NULL,
-  price      TEXT NOT NULL,
-  rating     TEXT NOT NULL,
-  image      TEXT NOT NULL,
   PRIMARY KEY (listing_id, id)
 );
 

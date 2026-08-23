@@ -1,32 +1,48 @@
 const listingService = require("../services/listing.service");
-const Listing = require("../models/listing.model");
 const asyncHandler = require("../utils/asyncHandler");
-const { sendSuccess } = require("../utils/response");
-const { HTTP_STATUS } = require("../config/constants");
+const { sendSuccess, buildMeta } = require("../utils/response");
 
 /**
- * Listing controller — thin by design:
- * validation happens in middleware, data access in models/services.
+ * Listing controller — thin by design: validation happens in middleware, data
+ * access in models/services.
+ *
+ * Everything under /listings/:identifier/reviews lives in review.controller.
  */
 
-const getAll = asyncHandler(async (_req, res) => {
-  const listings = await Listing.findAll();
-  sendSuccess(res, { message: "Listings fetched", data: { listings } });
+const browse = asyncHandler(async (req, res) => {
+  const { data, meta, appliedFilters } = await listingService.browseListings(
+    req.query,
+    { userId: req.user?.id ?? null }
+  );
+  sendSuccess(res, {
+    message: "Listings fetched",
+    data: { ...data, appliedFilters },
+    meta: buildMeta(meta),
+  });
 });
 
-const getById = asyncHandler(async (req, res) => {
-  const data = await listingService.getListingDocument(req.params.id);
+const getFeatured = asyncHandler(async (req, res) => {
+  const data = await listingService.getFeaturedListing({
+    userId: req.user?.id ?? null,
+  });
+  sendSuccess(res, { message: "Featured listing fetched", data });
+});
+
+const getByIdentifier = asyncHandler(async (req, res) => {
+  const data = await listingService.getListingDocument(req.params.identifier, {
+    userId: req.user?.id ?? null,
+  });
   sendSuccess(res, { message: "Listing fetched", data });
 });
 
-const getReviews = asyncHandler(async (req, res) => {
-  const data = await listingService.getListingReviews(req.params.id, req.query);
-  sendSuccess(res, { message: "Reviews fetched", data });
+const getNearby = asyncHandler(async (req, res) => {
+  const data = await listingService.getNearbyListings(req.params.identifier);
+  sendSuccess(res, { message: "Nearby listings fetched", data });
 });
 
-const generateReviewSummary = asyncHandler(async (req, res) => {
-  const data = await listingService.generateReviewSummary(req.params.id, req.query);
-  sendSuccess(res, { message: "Review summary ready", data });
+const getAvailability = asyncHandler(async (req, res) => {
+  const data = await listingService.getAvailability(req.params.identifier);
+  sendSuccess(res, { message: "Availability fetched", data });
 });
 
-module.exports = { getAll, getById, getReviews, generateReviewSummary };
+module.exports = { browse, getFeatured, getByIdentifier, getNearby, getAvailability };

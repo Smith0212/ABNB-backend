@@ -62,10 +62,49 @@ const env = {
     password: required("DB_PASSWORD"),
     ssl: buildDbSsl(),
   },
+  /**
+   * Access and refresh tokens are signed with *separate* secrets.
+   *
+   * With one shared secret a refresh token is a structurally valid access
+   * token: same signature, same issuer, and only a claim inside the payload
+   * marking it as the long-lived one. Anything that forgets to check that
+   * claim accepts a 30-day credential where it meant to accept a 1-hour one.
+   * Two secrets make that mistake impossible to make — the wrong token type
+   * fails at the signature.
+   *
+   * REFRESH_TOKEN_SECRET falls back to a derived value rather than being
+   * required(), so an existing .env keeps booting; set it explicitly in
+   * production.
+   */
   jwt: {
     secret: required("JWT_SECRET"),
-    expiresIn: process.env.JWT_EXPIRES_IN || "1d",
+    expiresIn: process.env.JWT_EXPIRES_IN || "1h",
+    refreshSecret:
+      process.env.REFRESH_TOKEN_SECRET || `${required("JWT_SECRET")}:refresh`,
+    refreshExpiresIn: process.env.REFRESH_TOKEN_EXPIRES_IN || "30d",
   },
+
+  /**
+   * Outbound mail for one-time codes.
+   *
+   * Nothing here is required(). With no SMTP host the mailer logs the message
+   * to the console instead (development only), so the whole signup and
+   * password-reset journey is walkable without configuring a mail server —
+   * and a mail outage in production degrades to a logged warning rather than
+   * a failed signup.
+   */
+  mail: {
+    host: process.env.SMTP_HOST || "",
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: String(process.env.SMTP_SECURE || "").toLowerCase() === "true",
+    user: process.env.SMTP_USER || "",
+    password: process.env.SMTP_PASSWORD || "",
+    from: process.env.MAIL_FROM || "ABNB <no-reply@abnb.local>",
+    enabled: Boolean(process.env.SMTP_HOST),
+  },
+
+  /** Public URL of the frontend, used for links inside emails. */
+  appUrl: (process.env.APP_URL || "http://localhost:3000").replace(/\/+$/, ""),
   /**
    * Review-summary provider. Defaults target Groq's free tier, which speaks
    * the OpenAI chat-completions shape — swapping to any other provider that
@@ -79,8 +118,40 @@ const env = {
     apiKey: process.env.LLM_API_KEY || "",
     baseUrl:
       process.env.LLM_BASE_URL || "https://api.groq.com/openai/v1/chat/completions",
-    model: process.env.LLM_MODEL || "llama-3.3-70b-versatile",
+    model: process.env.LLM_MODEL || "qwen/qwen3.6-27b",
     timeoutMs: Number(process.env.LLM_TIMEOUT_MS || 20000),
+    /**
+     * Every model on the current Groq roster reasons before it answers, and
+     * reasoning tokens are spent from the same budget as the reply. At the 200
+     * tokens this prompt asks for, an unconstrained model burns the lot
+     * thinking and returns an empty message — a 503 on a request that had a
+     * perfectly good answer available.
+     *
+     * Summarising six sentences of prose is extraction, not deduction, so the
+     * default turns reasoning off outright. Raise it only alongside
+     * REVIEW_SUMMARY's token budget in llm.service.js, never on its own.
+     *
+     * Providers that don't recognise the parameter want it absent rather than
+     * empty; the service omits it when this is "".
+     */
+    reasoningEffort:
+      process.env.LLM_REASONING_EFFORT === undefined
+        ? "none"
+        : process.env.LLM_REASONING_EFFORT,
+  },
+  /**
+   * Review-summary cache. Same reasoning as `llm.apiKey`: nothing here is
+   * required(). REDIS_URL absent means the cache layer is simply switched off
+   * and every read falls through to PostgreSQL — the API behaves exactly as it
+   * did before Redis existed, only slower. Managed providers (Upstash, Aiven,
+   * Render) hand out a `rediss://` URL; the second `s` is TLS.
+   */
+  redis: {
+    url: process.env.REDIS_URL || "",
+    enabled: Boolean(process.env.REDIS_URL),
+    // Namespaces every key, so one Redis instance can host dev and production
+    // without a stray FLUSHDB or a shared listing id crossing between them.
+    keyPrefix: process.env.REDIS_KEY_PREFIX || "abnb",
   },
 };
 

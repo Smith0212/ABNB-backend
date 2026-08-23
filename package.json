@@ -2,19 +2,30 @@
   "name": "abnb-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Standalone Node.js/Express REST API for the ABNB frontend (PostgreSQL, plain pg, MVC).",
+  "description": "Standalone Node.js/Express REST API for the ABNB frontend (PostgreSQL, plain pg, normalised schema, MVC).",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "db:init": "node sql/init.js"
+    "db:init": "node sql/init.js",
+    "db:migrate": "node sql/migrate.js",
+    "db:seed": "node sql/seed.js",
+    "db:embed": "node sql/embed.js",
+    "db:seed:reviews": "node sql/seed-reviews.js",
+    "try:search": "node scripts/try-search.js",
+    "try:drift": "node scripts/try-drift.js"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "bcrypt": "^6.0.0",
+    "chalk": "^4.1.2",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "ioredis": "^5.11.1",
     "joi": "^17.13.3",
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.1",
+    "nodemailer": "^9.0.5",
     "pg": "^8.13.1"
   },
   "devDependencies": {

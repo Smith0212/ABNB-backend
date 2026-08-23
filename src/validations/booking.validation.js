@@ -1,65 +1,59 @@
 const Joi = require("joi");
+const { PAGINATION } = require("../config/constants");
+const { isoDate, identifierParams, uuidParams, pagination } = require("./common");
 
 /**
- * Joi schemas for availability, quotes and reservations.
- * Dates stay `YYYY-MM-DD` strings end to end — never Date objects, which
- * would re-introduce the timezone ambiguity booking.service avoids.
+ * Joi schemas for availability, quotes and bookings.
+ * Dates stay `YYYY-MM-DD` strings end to end.
  */
 
-// Joi.date() would coerce; this keeps the string but rejects "2026-02-31".
-const isoDate = Joi.string()
-  .pattern(/^\d{4}-\d{2}-\d{2}$/)
-  .custom((value, helpers) => {
-    const parsed = new Date(`${value}T00:00:00.000Z`);
-    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
-      return helpers.error("any.invalid");
-    }
-    return value;
-  })
-  .messages({
-    "string.pattern.base": "must be a date in YYYY-MM-DD format",
-    "any.invalid": "must be a real calendar date",
-  });
-
-const listingIdParams = Joi.object({
-  id: Joi.string()
-    .pattern(/^[a-z0-9-]+$/)
-    .max(64)
-    .required(),
-});
+/**
+ * The guest split. Infants and pets are recorded but excluded from occupancy —
+ * booking.service checks `adults + children` against the listing's cap, and the
+ * bookings_guest_split_valid CHECK constraint keeps the stored `guests` column
+ * in step.
+ */
+const guestSplit = {
+  adults: Joi.number().integer().min(1).max(16).default(1).messages({
+    "number.min": "At least one adult",
+    "number.max": "Up to 16 adults",
+  }),
+  children: Joi.number().integer().min(0).max(15).default(0),
+  infants: Joi.number().integer().min(0).max(5).default(0),
+  pets: Joi.number().integer().min(0).max(5).default(0),
+};
 
 const stay = {
   checkIn: isoDate.required(),
   checkOut: isoDate.required(),
-  guests: Joi.number().integer().min(1).max(50).default(1),
-};
-
-const getAvailability = {
-  params: listingIdParams,
+  ...guestSplit,
 };
 
 const getQuote = {
-  params: listingIdParams,
+  params: identifierParams,
   query: Joi.object(stay),
 };
 
-const createReservation = {
-  params: listingIdParams,
+const createBooking = {
+  params: identifierParams,
   // The client never sends a price: booking.service recomputes the total.
-  body: Joi.object(stay),
+  body: Joi.object({
+    ...stay,
+    messageToHost: Joi.string().trim().max(1000).allow("", null),
+  }),
 };
 
-const reservationIdParams = Joi.object({
-  id: Joi.number().integer().positive().required(),
-});
+const listBookings = {
+  query: Joi.object(pagination(PAGINATION.DEFAULT_LIMIT, PAGINATION.MAX_LIMIT)),
+};
 
-const getReservation = { params: reservationIdParams };
-const cancelReservation = { params: reservationIdParams };
+const getBooking = { params: uuidParams };
+const cancelBooking = { params: uuidParams };
 
 module.exports = {
-  getAvailability,
   getQuote,
-  createReservation,
-  getReservation,
-  cancelReservation,
+  createBooking,
+  listBookings,
+  getBooking,
+  cancelBooking,
 };

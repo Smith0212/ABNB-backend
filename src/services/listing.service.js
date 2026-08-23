@@ -1,163 +1,249 @@
 const Listing = require("../models/listing.model");
+const Content = require("../models/listingContent.model");
+const Host = require("../models/host.model");
 const Review = require("../models/review.model");
-const RoomCategory = require("../models/roomCategory.model");
-const NearbyStay = require("../models/nearbyStay.model");
-const llmService = require("./llm.service");
+const Availability = require("../models/availability.model");
 const ApiError = require("../utils/apiError");
-const {
-  HTTP_STATUS,
-  MENTION_KEYWORDS,
-  REVIEW_SUMMARY,
-} = require("../config/constants");
+const logger = require("../utils/logger");
+const { keywordsByLabel, mentionChips } = require("../utils/mentions");
+const { HTTP_STATUS, MENTION_TOPICS, LISTINGS } = require("../config/constants");
+const CODES = require("../config/errorCodes");
 
 /**
- * Business logic for the listing resource: assembles the full listing
- * document from its relational parts, plus the flat photo index the
- * frontend lightbox uses ("N of 43").
+ * Business logic for the listing resource: assembles the full listing document
+ * from its relational parts, plus the flat photo index the frontend lightbox
+ * uses ("N of 43"), plus browse, nearby and availability.
+ *
+ * The assembly is the interesting part. The document used to be one row — every
+ * section was a JSONB column, so reading it was a single SELECT. Now it is
+ * twelve tables, and the job of this service is to put them back together into
+ * exactly the shape the frontend already consumes. Normalising the storage was
+ * never meant to be visible from the browser.
+ *
+ * Review summarisation used to live here too; it now has enough of its own
+ * concerns — three cache tiers, a lock, an external provider — to warrant
+ * services/reviewSummary.service.js.
  */
 
+const todayIso = () => new Date().toISOString().slice(0, 10);
+
+/**
+ * Flatten every room's photos into one array, server-side.
+ *
+ * The lightbox says "12 of 43", which needs a single ordered list. Deriving it
+ * once here is cheaper than making every client re-derive it on every render —
+ * and it guarantees the index the lightbox shows matches the order the tour
+ * scrolls through.
+ */
 const flattenPhotos = (roomCategories) =>
   roomCategories.flatMap((room) =>
     room.images.map((src) => ({ src, roomTitle: room.name }))
   );
 
-async function getListingDocument(id) {
-  const listing = await Listing.findById(id);
-  if (!listing) {
-    throw new ApiError(HTTP_STATUS.NOT_FOUND, `Listing not found: ${id}`);
-  }
-
-  const [reviews, roomCategories, nearbyStays] = await Promise.all([
-    Review.findByListingId(id),
-    RoomCategory.findByListingId(id),
-    NearbyStay.findByListingId(id),
-  ]);
-
-  const document = { ...listing, reviews, roomCategories, nearbyStays };
-  return { listing: document, photos: flattenPhotos(roomCategories) };
-}
-
-async function getListingReviews(id, query) {
-  const listing = await Listing.findById(id);
-  if (!listing) {
-    throw new ApiError(HTTP_STATUS.NOT_FOUND, `Listing not found: ${id}`);
-  }
-
-  const { page, limit, sort, mention } = query;
-  const keywords = mention ? MENTION_KEYWORDS[mention] ?? [] : [];
-  const offset = (page - 1) * limit;
-
-  const [{ total, reviews }, mentionCounts] = await Promise.all([
-    Review.search(id, { keywords, sort, limit, offset }),
-    Review.countByKeywords(id, MENTION_KEYWORDS),
-  ]);
-
-  return {
-    rating: listing.rating,
-    // `count` is the listing's headline review count, as printed on the page.
-    // `pagination.total` is how many rows this particular query matched.
-    count: listing.reviewsCount,
-    breakdown: listing.ratingBreakdown,
-    // Seeded chip labels/counts, left untouched so the modal's chips read the
-    // same as the page's. `mentionCounts` is what each chip would really match.
-    mentions: listing.reviewMentions,
-    mentionCounts,
-    reviews,
-    pagination: {
-      page,
-      limit,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / limit)),
-      hasMore: offset + reviews.length < total,
-    },
-    appliedFilters: { sort, mention: mention ?? null },
-  };
-}
-
 /**
- * Generations currently in flight, keyed by listing id.
- *
- * A double-clicked button would otherwise fire two identical LLM calls; both
- * callers await the same promise instead. In-process only — that's the right
- * scope for a rate-limited free tier behind a single API instance.
+ * The internal numeric ids are carried on the model's output so this service can
+ * use them as foreign keys, and stripped here so they never reach a client.
  */
-const inFlight = new Map();
+const strip = ({ _id, _hostId, ...listing }) => listing;
 
-/**
- * Whether a stored summary can stand, given how many reviews have arrived
- * since it was generated.
- *
- * A handful of new reviews rarely changes what the summary would say, so it is
- * only rebuilt once `addedSince` crosses the threshold — or once the summary
- * is old enough to be worth refreshing regardless.
- */
-const isReusable = (summary, addedSince) => {
-  if (!summary?.text) return false;
-
-  const generatedAt = Date.parse(summary.generatedAt);
-  if (Number.isNaN(generatedAt)) return false;
-
-  if (addedSince >= REVIEW_SUMMARY.REGENERATE_AFTER_NEW_REVIEWS) return false;
-
-  return Date.now() - generatedAt < REVIEW_SUMMARY.STALE_AFTER_MS;
-};
-
-/** Fetches the latest review bodies and rebuilds the summary from them. */
-async function buildReviewSummary(id) {
-  const reviews = await Review.findLatestForSummary(id, REVIEW_SUMMARY.MAX_REVIEWS);
-  const { text, model } = await llmService.summarizeReviews(reviews);
-
-  const summary = {
-    text,
-    model,
-    reviewCount: reviews.length,
-    generatedAt: new Date().toISOString(),
-  };
-
-  // Report what the database actually stored, not what we sent it.
-  const stored = await Listing.updateReviewSummary(id, summary);
-  return { ...(stored ?? summary), newReviews: 0, cached: false };
-}
-
-/**
- * Summarise the listing's most recent reviews, storing the result so repeat
- * visitors get it without another model call.
- *
- * The stored summary stands until enough new reviews have arrived since it was
- * generated (or it ages out); `refresh` overrides that. Only once a rebuild is
- * decided are the review bodies fetched — a cache hit costs one count query.
- */
-async function generateReviewSummary(id, { refresh = false } = {}) {
-  const listing = await Listing.findById(id);
+async function requireListing(identifier) {
+  const listing = await Listing.findByIdentifier(identifier);
   if (!listing) {
-    throw new ApiError(HTTP_STATUS.NOT_FOUND, `Listing not found: ${id}`);
-  }
-
-  // The summary's own timestamp is the watermark new reviews are measured from.
-  const summary = listing.reviewSummary;
-  const { total, addedSince } = await Review.countForSummary(
-    id,
-    summary?.generatedAt ?? null
-  );
-
-  if (total === 0) {
     throw new ApiError(
-      HTTP_STATUS.CONFLICT,
-      "This listing has no reviews to summarise yet."
+      HTTP_STATUS.NOT_FOUND,
+      `Listing not found: ${identifier}`,
+      CODES.NOT_FOUND
     );
   }
-
-  if (!refresh && isReusable(summary, addedSince)) {
-    return { ...summary, newReviews: addedSince, cached: true };
-  }
-
-  const pending = inFlight.get(id);
-  if (pending) return pending;
-
-  const generation = buildReviewSummary(id).finally(() => inFlight.delete(id));
-  inFlight.set(id, generation);
-
-  return generation;
+  return listing;
 }
 
-module.exports = { getListingDocument, getListingReviews, generateReviewSummary };
+/**
+ * The whole listing page in one round trip: content, photos, amenities, the
+ * host, the first few reviews, the calendar's blocked ranges, the nearby rail
+ * and whether this visitor saved it.
+ *
+ * One request rather than a dozen because the page cannot render usefully
+ * without any of them — splitting it would only move the waterfall into the
+ * browser. The queries themselves are issued together, so the request waits for
+ * the slowest rather than the sum.
+ */
+async function getListingDocument(identifier, { userId = null } = {}) {
+  const listing = await requireListing(identifier);
+  const id = listing._id;
+
+  const [
+    host,
+    images,
+    amenities,
+    highlights,
+    sleepingArrangements,
+    thingsToKnow,
+    ratingCategories,
+    distribution,
+    mentionCounts,
+    reviews,
+    unavailableRanges,
+    isSaved,
+    nearby,
+  ] = await Promise.all([
+    Host.findById(listing._hostId),
+    Content.findImages(id),
+    Content.findAmenities(id),
+    Content.findHighlights(id),
+    Content.findSleepingArrangements(id),
+    Content.findPolicies(id),
+    Content.findRatingCategories(id),
+    Review.ratingDistribution(id),
+    Review.countByKeywords(id, keywordsByLabel),
+    Review.findByListingId(id, { limit: LISTINGS.DETAIL_REVIEW_COUNT, userId }),
+    Availability.findUnavailableRanges(id, todayIso()),
+    Listing.isSavedBy(id, userId),
+    Listing.findNearby(listing, LISTINGS.NEARBY_LIMIT),
+  ]);
+
+  logger.info(
+    `[DB] Read listing ${listing.slug} from PostgreSQL — ${reviews.length} review(s), ` +
+      `${images.roomCategories.length} room categor(ies), ` +
+      `${amenities.amenityCategories.length} amenity categor(ies), ${nearby.length} nearby`
+  );
+
+  const document = {
+    ...strip(listing),
+    ...host,
+    ...images,
+    ...amenities,
+    highlights,
+    sleepingArrangements,
+    thingsToKnow,
+    ratingBreakdown: { distribution, categories: ratingCategories },
+    reviewMentions: mentionChips(mentionCounts),
+    reviews,
+    // Kept under the name the existing components already read, now sourced
+    // from the catalogue instead of the retired nearby_stays table.
+    nearbyStays: nearby,
+    unavailableRanges,
+    isSaved,
+  };
+
+  return { listing: document, photos: flattenPhotos(images.roomCategories) };
+}
+
+/** The home page's listing. Same payload as detail, so one component serves both. */
+async function getFeaturedListing({ userId = null } = {}) {
+  const featured = await Listing.findFeatured();
+  if (!featured) {
+    throw new ApiError(HTTP_STATUS.NOT_FOUND, "No published listings yet", CODES.NOT_FOUND);
+  }
+  return getListingDocument(featured.slug, { userId });
+}
+
+/**
+ * Browse.
+ *
+ * A half-open or backwards date range is dropped rather than rejected: someone
+ * mid-way through picking dates has a check-in and no check-out, and turning
+ * that into an error page would break the search as they use it. Browse
+ * degrades to "no date filter" instead.
+ */
+async function browseListings(query, { userId = null } = {}) {
+  const { page, limit, checkIn, checkOut, ...rest } = query;
+
+  const hasCompleteStay = Boolean(checkIn && checkOut && checkOut > checkIn);
+
+  const { total, listings } = await Listing.browse({
+    ...rest,
+    page,
+    limit,
+    checkIn: hasCompleteStay ? checkIn : undefined,
+    checkOut: hasCompleteStay ? checkOut : undefined,
+    userId,
+  });
+
+  return {
+    data: { listings },
+    meta: { page, limit, total },
+    // Echoed back so the UI can show "dates ignored" rather than silently
+    // returning results that don't respect what the user typed.
+    appliedFilters: {
+      ...rest,
+      checkIn: hasCompleteStay ? checkIn : null,
+      checkOut: hasCompleteStay ? checkOut : null,
+      datesApplied: hasCompleteStay,
+    },
+  };
+}
+
+async function getNearbyListings(identifier) {
+  const listing = await requireListing(identifier);
+  const listings = await Listing.findNearby(listing, LISTINGS.NEARBY_LIMIT);
+  return { listings, city: listing.city, region: listing.region };
+}
+
+/**
+ * The calendar payload. Bookings and host blocks arrive already merged and
+ * already converted to half-open ranges — see models/availability.model.
+ */
+async function getAvailability(identifier) {
+  const listing = await requireListing(identifier);
+  const from = todayIso();
+
+  return {
+    listingId: listing.id,
+    slug: listing.slug,
+    // Never bookable before today, whatever the listing says.
+    bookableFrom:
+      listing.bookableFrom && listing.bookableFrom > from ? listing.bookableFrom : from,
+    bookableUntil: listing.bookableUntil,
+    maxGuests: listing.maxGuests,
+    minimumNights: listing.minimumNights,
+    maximumNights: listing.maximumNights,
+    checkInWindow: listing.checkInWindow,
+    checkOutTime: listing.checkOutTime,
+    unavailableRanges: await Availability.findUnavailableRanges(listing._id, from),
+  };
+}
+
+/** The reviews modal: paginated, sortable, filterable by mention chip. */
+async function getListingReviews(identifier, query, { userId = null } = {}) {
+  const listing = await requireListing(identifier);
+
+  const { page, limit, sort, mention } = query;
+  const keywords = mention ? MENTION_TOPICS[mention]?.keywords ?? [] : [];
+  const offset = (page - 1) * limit;
+
+  const [{ total, reviews }, mentionCounts, distribution, categories] = await Promise.all([
+    Review.search(listing._id, { keywords, sort, limit, offset, userId }),
+    Review.countByKeywords(listing._id, keywordsByLabel),
+    Review.ratingDistribution(listing._id),
+    Content.findRatingCategories(listing._id),
+  ]);
+
+  logger.info(
+    `[DB] Read reviews for ${listing.slug} — page ${page}, ${reviews.length} of ${total} match(es), ` +
+      `sort=${sort} mention=${mention ?? "none"}`
+  );
+
+  return {
+    data: {
+      rating: listing.rating,
+      count: listing.reviewsCount,
+      breakdown: { distribution, categories },
+      mentions: mentionChips(mentionCounts),
+      mentionCounts,
+      reviews,
+      appliedFilters: { sort, mention: mention ?? null },
+    },
+    meta: { page, limit, total },
+  };
+}
+
+module.exports = {
+  requireListing,
+  getListingDocument,
+  getFeaturedListing,
+  browseListings,
+  getNearbyListings,
+  getAvailability,
+  getListingReviews,
+};

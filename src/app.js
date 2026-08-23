@@ -11,6 +11,19 @@ const logger = require("./utils/logger");
  */
 const app = express();
 
+/**
+ * Take the client address from the platform proxy's X-Forwarded-For header.
+ *
+ * Render, Railway and friends terminate TLS in front of the app, so without
+ * this every request reports the proxy's address as req.ip — and the per-IP
+ * rate limiter would then count the whole internet as one visitor, letting
+ * the first person to hit the limit lock out everybody else.
+ *
+ * `1` trusts exactly one hop. Trusting all hops would let a client spoof its
+ * own address by sending the header itself.
+ */
+app.set("trust proxy", 1);
+
 // Before the body parsers so preflights short-circuit without reading a body.
 app.use(cors);
 app.use(express.json());
@@ -19,7 +32,7 @@ app.use(express.urlencoded({ extended: true }));
 // Tiny request log (swap for morgan/pino-http later if needed)
 app.use((req, res, next) => {
   res.on("finish", () => {
-    logger.info(`${req.method} ${req.originalUrl} → ${res.statusCode}`);
+    logger.info(`[HTTP] ${req.method} ${req.originalUrl} → ${res.statusCode}`);
   });
   next();
 });

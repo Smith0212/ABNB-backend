@@ -1,53 +1,41 @@
 const bookingService = require("../services/booking.service");
 const asyncHandler = require("../utils/asyncHandler");
-const { sendSuccess } = require("../utils/response");
+const { sendSuccess, buildMeta } = require("../utils/response");
 const { HTTP_STATUS } = require("../config/constants");
 
-/** Availability + quotes are public; reservations require a bearer token. */
-
-const getAvailability = asyncHandler(async (req, res) => {
-  const data = await bookingService.getAvailability(req.params.id);
-  sendSuccess(res, { message: "Availability fetched", data });
-});
+/** Availability and quotes are public; bookings require a verified account. */
 
 const getQuote = asyncHandler(async (req, res) => {
-  const data = await bookingService.getQuote(req.params.id, req.query);
-  sendSuccess(res, { message: "Quote calculated", data });
+  const quote = await bookingService.getQuote(req.params.identifier, req.query);
+  sendSuccess(res, { message: "Quote calculated", data: { quote } });
 });
 
-const createReservation = asyncHandler(async (req, res) => {
-  const data = await bookingService.createReservation(
-    req.params.id,
-    req.user.sub,
+const createBooking = asyncHandler(async (req, res) => {
+  const data = await bookingService.createBooking(
+    req.params.identifier,
+    req.user.id,
     req.body
   );
   sendSuccess(res, {
     statusCode: HTTP_STATUS.CREATED,
-    message: "Reservation confirmed",
+    message: "Booking confirmed",
     data,
   });
 });
 
-const listReservations = asyncHandler(async (req, res) => {
-  const data = await bookingService.listReservations(req.user.sub);
-  sendSuccess(res, { message: "Reservations fetched", data });
+const listBookings = asyncHandler(async (req, res) => {
+  const { data, meta } = await bookingService.listBookings(req.user.id, req.query);
+  sendSuccess(res, { message: "Bookings fetched", data, meta: buildMeta(meta) });
 });
 
-const getReservation = asyncHandler(async (req, res) => {
-  const data = await bookingService.getReservation(req.params.id, req.user.sub);
-  sendSuccess(res, { message: "Reservation fetched", data });
+const getBooking = asyncHandler(async (req, res) => {
+  const data = await bookingService.getBooking(req.params.uuid, req.user.id);
+  sendSuccess(res, { message: "Booking fetched", data });
 });
 
-const cancelReservation = asyncHandler(async (req, res) => {
-  const data = await bookingService.cancelReservation(req.params.id, req.user.sub);
-  sendSuccess(res, { message: "Reservation cancelled", data });
+const cancelBooking = asyncHandler(async (req, res) => {
+  const data = await bookingService.cancelBooking(req.params.uuid, req.user.id);
+  sendSuccess(res, { message: "Booking cancelled", data });
 });
 
-module.exports = {
-  getAvailability,
-  getQuote,
-  createReservation,
-  listReservations,
-  getReservation,
-  cancelReservation,
-};
+module.exports = { getQuote, createBooking, listBookings, getBooking, cancelBooking };

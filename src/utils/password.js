@@ -1,31 +1,37 @@
-const crypto = require("crypto");
-const { promisify } = require("util");
-
-const scrypt = promisify(crypto.scrypt);
+const bcrypt = require("bcrypt");
 
 /**
- * Password hashing on Node's built-in scrypt — no native bcrypt dependency.
- * Stored format: scrypt$<saltHex>$<keyHex>, so the salt travels with the hash
- * and the algorithm can be swapped later without a migration.
+ * Password hashing.
+ *
+ * bcrypt at 10 rounds — deliberately slow, so a leaked `users` table cannot be
+ * brute-forced at the speed a general-purpose hash would allow. The cost
+ * factor travels inside the stored string (`$2b$10$…`), so raising it later
+ * only affects new hashes and old ones keep verifying.
+ *
+ * This replaced a scrypt implementation, and the change is not backwards
+ * compatible: `verify` cannot read a `scrypt$…` hash. Any database seeded
+ * before the switch must be re-seeded (`npm run db:init`) or have its rows
+ * rehashed, or every existing account fails to sign in.
  */
-const KEY_LENGTH = 64;
-const SALT_LENGTH = 16;
+const SALT_ROUNDS = 10;
 
-async function hash(plain) {
-  const salt = crypto.randomBytes(SALT_LENGTH);
-  const key = await scrypt(plain, salt, KEY_LENGTH);
-  return `scrypt$${salt.toString("hex")}$${key.toString("hex")}`;
-}
+/**
+ * A hash of nothing anyone can present, used to burn the same CPU on a sign-in
+ * for an address with no account as for one with. Without it, "no such user"
+ * returns in microseconds while a real user waits for bcrypt, and the
+ * difference is a reliable oracle for which emails are registered.
+ *
+ * Generated once at load rather than per request — it is the *comparison* that
+ * has to cost the same, not the setup.
+ */
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", SALT_ROUNDS);
 
-async function verify(plain, stored) {
-  const [scheme, saltHex, keyHex] = String(stored).split("$");
-  if (scheme !== "scrypt" || !saltHex || !keyHex) return false;
+const hash = (plain) => bcrypt.hash(plain, SALT_ROUNDS);
 
-  const key = Buffer.from(keyHex, "hex");
-  const candidate = await scrypt(plain, Buffer.from(saltHex, "hex"), key.length);
+/** bcrypt.compare is already constant-time for a given hash. */
+const verify = (plain, stored) => bcrypt.compare(plain, stored);
 
-  // Constant-time compare: never leak how much of the hash matched.
-  return crypto.timingSafeEqual(key, candidate);
-}
+/** Discards the result; called only for its timing. */
+const burnTiming = (plain) => bcrypt.compare(plain, DUMMY_HASH).then(() => false);
 
-module.exports = { hash, verify };
+module.exports = { hash, verify, burnTiming };

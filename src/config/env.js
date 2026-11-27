@@ -118,7 +118,7 @@ const env = {
     apiKey: process.env.LLM_API_KEY || "",
     baseUrl:
       process.env.LLM_BASE_URL || "https://api.groq.com/openai/v1/chat/completions",
-    model: process.env.LLM_MODEL || "qwen/qwen3.6-27b",
+    model: process.env.LLM_MODEL || "qwen/qwen3.8-27b",
     timeoutMs: Number(process.env.LLM_TIMEOUT_MS || 20000),
     /**
      * Every model on the current Groq roster reasons before it answers, and
